@@ -36,8 +36,23 @@ jobs:
 
       - name: Run Flutter & SQLite E2E tests
         run: |
-          flutter test -r expanded
+          set -o pipefail
+          if ! GITHUB_ACTIONS=false flutter test -r expanded 2>&1 | tee test_run.log; then
+            FAIL_MSG=$(grep -n -A 40 -E "\[E\]|Some tests failed" test_run.log | head -n 55 | sed ':a;N;$!ba;s/\n/%0A/g')
+            if [ -z "$FAIL_MSG" ]; then
+              FAIL_MSG=$(tail -n 45 test_run.log | sed ':a;N;$!ba;s/\n/%0A/g')
+            fi
+            echo "::error title=Flutter test failure::$FAIL_MSG"
+            exit 1
+          fi
           dart test -r expanded test/phase9_e2e_scenarios_test.dart
+
+      - name: Upload test failure log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-test-failure-log
+          path: test_run.log
 
       - name: Build release APK
         run: flutter build apk --release

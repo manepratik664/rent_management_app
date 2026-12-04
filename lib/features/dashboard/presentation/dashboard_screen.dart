@@ -326,7 +326,9 @@ class _CollectionBarChartCard extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               height: 170,
-              child: BarChart(
+              child: points.isEmpty
+                  ? const Center(child: Text('-'))
+                  : BarChart(
                 BarChartData(
                   gridData: const FlGridData(show: false),
                   borderData: FlBorderData(show: false),
