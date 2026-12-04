@@ -209,7 +209,7 @@ void main() {
         await tester.tap(find.text('हिन्दी (Hindi)'));
         await tester.pumpAndSettle();
 
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
         expect(find.text('डैशबोर्ड'), findsWidgets);

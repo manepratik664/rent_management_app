@@ -36,8 +36,8 @@ jobs:
 
       - name: Run Flutter & SQLite E2E tests
         run: |
-          flutter test
-          dart test test/phase9_e2e_scenarios_test.dart
+          flutter test -r expanded
+          dart test -r expanded test/phase9_e2e_scenarios_test.dart
 
       - name: Build release APK
         run: flutter build apk --release
