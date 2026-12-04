@@ -20,7 +20,10 @@ class RentManagementApp extends ConsumerWidget {
       theme: AppTheme.light(),
       locale: localeState.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: localeState.hasSelectedInitialLanguage
           ? const AuthGate()
           : const LanguageSetupScreen(),
