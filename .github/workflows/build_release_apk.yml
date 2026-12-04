@@ -37,10 +37,10 @@ jobs:
       - name: Run Flutter & SQLite E2E tests
         run: |
           set -o pipefail
-          if ! GITHUB_ACTIONS=false flutter test -r expanded 2>&1 | tee test_run.log; then
-            FAIL_MSG=$(grep -n -A 40 -E "\[E\]|Some tests failed" test_run.log | head -n 55 | sed ':a;N;$!ba;s/\n/%0A/g')
+          if ! GITHUB_ACTIONS=false flutter test -j 1 -r expanded 2>&1 | tee test_run.log; then
+            FAIL_MSG=$(grep -n -B 55 -A 5 "\[E\]" test_run.log | head -n 65 | sed ':a;N;$!ba;s/\n/%0A/g')
             if [ -z "$FAIL_MSG" ]; then
-              FAIL_MSG=$(tail -n 45 test_run.log | sed ':a;N;$!ba;s/\n/%0A/g')
+              FAIL_MSG=$(tail -n 60 test_run.log | sed ':a;N;$!ba;s/\n/%0A/g')
             fi
             echo "::error title=Flutter test failure::$FAIL_MSG"
             exit 1
