@@ -3,17 +3,72 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rent_management_app/app.dart';
 import 'package:rent_management_app/core/localization/locale_provider.dart';
-import 'package:rent_management_app/core/security/crypto_service.dart';
-import 'package:rent_management_app/core/security/password_hasher.dart';
 import 'package:rent_management_app/core/utils/money_utils.dart';
-import 'package:rent_management_app/database/local/app_database.dart';
-import 'package:rent_management_app/database/local/database_providers.dart';
+import 'package:rent_management_app/features/authentication/presentation/auth_provider.dart';
+import 'package:rent_management_app/features/dashboard/data/dashboard_repository.dart';
+import 'package:rent_management_app/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:rent_management_app/features/payments/data/rent_payment_repository.dart';
+import 'package:rent_management_app/features/payments/presentation/payment_providers.dart';
+import 'package:rent_management_app/features/properties/data/property_repository.dart';
+import 'package:rent_management_app/features/properties/presentation/property_providers.dart';
+import 'package:rent_management_app/features/reports/data/reports_repository.dart';
+import 'package:rent_management_app/features/reports/presentation/report_providers.dart';
+import 'package:rent_management_app/features/tenants/data/tenant_repository.dart';
+import 'package:rent_management_app/features/tenants/presentation/tenant_providers.dart';
+import 'package:rent_management_app/models/owner_model.dart';
+import 'package:rent_management_app/models/room_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+class _TestAuthNotifier extends AuthNotifier {
+  @override
+  Future<OwnerModel?> build() async => null;
+
+  @override
+  Future<void> register({
+    required String fullName,
+    required String email,
+    required String password,
+    String? phone,
+    String? recoveryQuestion,
+    String? recoveryAnswer,
+    String preferredLocale = 'en',
+  }) async {
+    const now = 1700000000000;
+    state = AsyncData(
+      OwnerModel(
+        ownerId: 'test-owner-1',
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        passwordHash: 'hash',
+        passwordSalt: 'salt',
+        preferredLocale: preferredLocale,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateProfile({
+    required String fullName,
+    String? phone,
+    int? defaultDueDay,
+    String? preferredLocale,
+  }) async {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(
+        fullName: fullName,
+        phone: phone,
+        defaultDueDay: defaultDueDay,
+        preferredLocale: preferredLocale,
+      ),
+    );
+  }
+}
 
 void main() {
-  sqfliteFfiInit();
-
   group('MoneyUtils', () {
     test('parses rupee inputs to integer paise without floating-point drift', () {
       expect(MoneyUtils.parseRupeesToPaise('5000'), 500000);
@@ -39,20 +94,65 @@ void main() {
       (WidgetTester tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{});
         final prefs = await SharedPreferences.getInstance();
-        final db = AppDatabase(
-          factory: databaseFactoryFfi,
-          customPath: inMemoryDatabasePath,
+
+        const emptyRentSummary = PeriodRentSummary(
+          currentMonthExpectedPaise: 0,
+          currentMonthCollectedPaise: 0,
+          currentMonthPendingPaise: 0,
+          previousOutstandingPaise: 0,
         );
-        final keyStore = InMemorySecureKeyValueStore();
+        const emptySnapshot = DashboardSnapshot(
+          totalProperties: 0,
+          totalBuildings: 0,
+          totalFloors: 0,
+          totalRooms: 0,
+          totalCapacity: 0,
+          occupiedRooms: 0,
+          vacantRooms: 0,
+          occupiedSlots: 0,
+          activeTenants: 0,
+          rentSummary: emptyRentSummary,
+          depositsHeldPaise: 0,
+          totalExpensesPaise: 0,
+          monthlySeries: <MonthlyChartPoint>[],
+          yearlySeries: <MonthlyChartPoint>[],
+          recentPayments: <PaymentListItem>[],
+          recentTenants: [],
+          upcomingDueRents: <RentRecordSummary>[],
+          overdueRents: <RentRecordSummary>[],
+        );
 
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
               sharedPreferencesProvider.overrideWithValue(prefs),
-              appDatabaseProvider.overrideWithValue(db),
-              secureKeyValueStoreProvider.overrideWithValue(keyStore),
-              passwordHasherProvider.overrideWithValue(
-                PasswordHasher(iterations: 1000),
+              authProvider.overrideWith(_TestAuthNotifier.new),
+              dashboardSnapshotProvider.overrideWith((_) async => emptySnapshot),
+              propertySummariesProvider.overrideWith(
+                (_) async => const <PropertySummary>[],
+              ),
+              allOwnerRoomsProvider.overrideWith(
+                (_) async => const <RoomModel>[],
+              ),
+              tenantsListProvider.overrideWith(
+                (_) async => const <TenantListItem>[],
+              ),
+              periodRentSummaryProvider.overrideWith(
+                (_) async => emptyRentSummary,
+              ),
+              rentRecordsProvider.overrideWith(
+                (_) async => const <RentRecordSummary>[],
+              ),
+              paymentsListProvider.overrideWith(
+                (_) async => const <PaymentListItem>[],
+              ),
+              activeReportDataProvider.overrideWith(
+                (_) async => const ReportTableData(
+                  reportType: ReportType.monthlyRentCollection,
+                  columns: <String>[],
+                  rows: <List<String>>[],
+                  summaryTotals: <String, String>{},
+                ),
               ),
             ],
             child: const RentManagementApp(),
@@ -63,12 +163,16 @@ void main() {
         // Select Marathi on initial setup.
         await tester.tap(find.text('मराठी (Marathi)'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('पुढे जा'));
+        final continueBtn = find.text('पुढे जा');
+        await tester.ensureVisible(continueBtn);
+        await tester.tap(continueBtn);
         await tester.pumpAndSettle();
 
         // Should now land on Marathi Login screen.
         expect(find.text('मालक लॉगिन'), findsOneWidget);
-        await tester.tap(find.text('नवीन मालक आहात? खाते तयार करा'));
+        final createPrompt = find.text('नवीन मालक आहात? खाते तयार करा');
+        await tester.ensureVisible(createPrompt);
+        await tester.tap(createPrompt);
         await tester.pumpAndSettle();
 
         // Register owner account.
@@ -85,7 +189,9 @@ void main() {
           find.byType(TextFormField).at(4),
           'SecurePass123',
         );
-        await tester.tap(find.text('खाते तयार करा').last);
+        final submitBtn = find.widgetWithText(FilledButton, 'खाते तयार करा');
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
         await tester.pumpAndSettle();
 
         // Verify 5 bottom navigation destinations render in Marathi.
