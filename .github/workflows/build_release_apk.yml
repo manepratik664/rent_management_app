@@ -37,14 +37,15 @@ jobs:
       - name: Run Flutter & SQLite E2E tests
         run: |
           set -o pipefail
-          if ! GITHUB_ACTIONS=false flutter test -j 1 -r expanded 2>&1 | tee test_run.log; then
-            FAIL_MSG=$(grep -n -B 55 -A 5 "\[E\]" test_run.log | head -n 65 | sed ':a;N;$!ba;s/\n/%0A/g')
+          if ! GITHUB_ACTIONS=false flutter test -r expanded test/widget_test.dart 2>&1 | tee test_run.log; then
+            FAIL_MSG=$(grep -n -A 15 "EXCEPTION CAUGHT BY" test_run.log | head -n 60 | sed ':a;N;$!ba;s/\n/%0A/g')
             if [ -z "$FAIL_MSG" ]; then
-              FAIL_MSG=$(tail -n 60 test_run.log | sed ':a;N;$!ba;s/\n/%0A/g')
+              FAIL_MSG=$(tail -n 45 test_run.log | sed ':a;N;$!ba;s/\n/%0A/g')
             fi
-            echo "::error title=Flutter test failure::$FAIL_MSG"
+            echo "::error title=Flutter widget test failure::$FAIL_MSG"
             exit 1
           fi
+          flutter test -r expanded
           dart test -r expanded test/phase9_e2e_scenarios_test.dart
 
       - name: Upload test failure log
