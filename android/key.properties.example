@@ -1,0 +1,5 @@
+# Copy this file to android/key.properties (never commit android/key.properties or *.jks)
+storePassword=CHANGE_ME_STORE_PASSWORD
+keyPassword=CHANGE_ME_KEY_PASSWORD
+keyAlias=upload
+storeFile=C:/Users/YOUR_USER/upload-keystore.jks
