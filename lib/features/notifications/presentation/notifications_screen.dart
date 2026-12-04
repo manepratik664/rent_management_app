@@ -143,6 +143,7 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notificationsSetting)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'notifications_fab',
         onPressed: () => _showAddCustomDialog(context, ref, l10n),
         icon: const Icon(Icons.add_alert_outlined),
         label: Text(l10n.notifAddCustomTitle),

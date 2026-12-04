@@ -86,6 +86,7 @@ class PropertyDetailScreen extends ConsumerWidget {
         data: (floors) => floors.isEmpty
             ? null
             : FloatingActionButton.extended(
+                heroTag: 'property_detail_fab',
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(

@@ -225,6 +225,7 @@ class _DepositDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(live.tenantName)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'deposits_fab',
         onPressed: () => _recordEntryDialog(context, ref, l10n),
         icon: const Icon(Icons.add),
         label: Text(l10n.depositRecordTxnButton),

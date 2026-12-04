@@ -25,6 +25,7 @@ class TenantsScreen extends ConsumerWidget {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'tenants_fab',
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(

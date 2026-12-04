@@ -263,6 +263,7 @@ class ExpensesScreen extends ConsumerWidget {
       floatingActionButton: properties.isEmpty
           ? null
           : FloatingActionButton.extended(
+              heroTag: 'expenses_fab',
               onPressed: () => _showExpenseDialog(context, ref, l10n),
               icon: const Icon(Icons.add),
               label: Text(l10n.expenseAddTitle),

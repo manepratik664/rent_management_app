@@ -27,6 +27,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'properties_fab',
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(

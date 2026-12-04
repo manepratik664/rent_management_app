@@ -195,11 +195,27 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify 5 bottom navigation destinations render in Marathi.
-        expect(find.text('डॅशबोर्ड'), findsWidgets);
-        expect(find.text('मालमत्ता'), findsOneWidget);
-        expect(find.text('भाडेकरू'), findsOneWidget);
-        expect(find.text('देयके'), findsOneWidget);
-        expect(find.text('अहवाल'), findsOneWidget);
+        final navBar = find.byType(NavigationBar);
+        expect(
+          find.descendant(of: navBar, matching: find.text('डॅशबोर्ड')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: navBar, matching: find.text('मालमत्ता')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: navBar, matching: find.text('भाडेकरू')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: navBar, matching: find.text('देयके')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: navBar, matching: find.text('अहवाल')),
+          findsOneWidget,
+        );
 
         // Open Settings and switch to Hindi.
         await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -212,8 +228,14 @@ void main() {
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
 
-        expect(find.text('डैशबोर्ड'), findsWidgets);
-        expect(find.text('संपत्तियां'), findsOneWidget);
+        expect(
+          find.descendant(of: navBar, matching: find.text('डैशबोर्ड')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: navBar, matching: find.text('संपत्तियां')),
+          findsOneWidget,
+        );
       },
     );
   });

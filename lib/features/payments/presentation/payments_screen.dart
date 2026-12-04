@@ -176,6 +176,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'payments_fab',
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
